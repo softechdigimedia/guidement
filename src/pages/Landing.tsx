@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Users, Award, TrendingUp, Code, Briefcase, Palette, Camera, Music, Heart, Target } from "lucide-react";
+import { ArrowRight, BookOpen, Users, Award, TrendingUp, Code, Briefcase, Palette,  Heart, Target, ShieldCheck,Database, GraduationCap, Bot, Boxes, Speech, Share2} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
@@ -8,7 +8,7 @@ import { CourseCard } from "@/components/CourseCard";
 import { SiteAnnouncement } from "@/components/SiteAnnouncement";
 
 const iconMap: Record<string, any> = {
-  Code, Briefcase, Palette, TrendingUp, Camera, Music, Heart, Target,
+  Code, Briefcase, Palette, TrendingUp,  Heart, Target, Bot,  Boxes, Speech, Share2
 };
 
 
@@ -68,7 +68,7 @@ export default function Landing() {
             <SiteAnnouncement />
     
       {/* Hero */}
-      <section className="relative overflow-hidden py-20 md:py-32">
+      <section className="relative overflow-hidden py-14 md:py-22">
         <div className="absolute inset-0 gradient-hero opacity-10" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,hsl(262_83%_58%/0.08),transparent_70%)]" />
          {hero.imageUrl && (
@@ -114,10 +114,10 @@ export default function Landing() {
         <div className="container py-12">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {[
-              { icon: BookOpen, label: "Courses", value: "10,000+" },
-              { icon: Users, label: "Students", value: "500K+" },
-              { icon: Award, label: "Certificates", value: "100K+" },
-              { icon: TrendingUp, label: "Instructors", value: "2,000+" },
+              { icon: BookOpen, label: "Courses", value: "100+" },
+              { icon: Users, label: "Students", value: "5K+" },
+              { icon: Award, label: "Certificates", value: "1K+" },
+              { icon: TrendingUp, label: "Instructors", value: "50+" },
             ].map(({ icon: Icon, label, value }) => (
               <div key={label} className="text-center space-y-2">
                 <Icon className="h-8 w-8 mx-auto text-primary" />
@@ -130,7 +130,7 @@ export default function Landing() {
       </section>
 
       {/* Categories */}
-      <section className="py-16 md:py-24">
+      <section className="py-8 md:py-14">
         <div className="container">
           <div className="text-center mb-12">
             <h2 className="font-display text-3xl font-bold mb-3">Explore Categories</h2>
@@ -158,11 +158,11 @@ export default function Landing() {
 
       {/* Featured Courses */}
       {featuredCourses && featuredCourses.length > 0 && (
-        <section className="py-16 md:py-24 bg-secondary/30">
+        <section className="py-2 md:py-4 bg-secondary/30">
           <div className="container">
             <div className="flex items-center justify-between mb-8">
               <div>
-                <h2 className="font-display text-3xl font-bold mb-2">Featured Courses</h2>
+                <h2 className="font-display text-3xl font-bold mb-2">Popular Courses</h2>
                 <p className="text-muted-foreground">Handpicked by our team</p>
               </div>
               <Link to="/courses">
@@ -187,9 +187,109 @@ export default function Landing() {
           </div>
         </section>
       )}
-<section className="py-16 md:py-24">
 
-  </section>
+
+
+<section className="py-8 md:py-12 bg-secondary/30">
+  <div className="container">
+    <div className="flex items-center justify-between mb-8">
+      <div>
+        <h2 className="font-display text-3xl font-bold mb-2">
+          Coming Soon
+        </h2>
+        <p className="text-muted-foreground">
+          Explore exciting new learning opportunities
+        </p>
+      </div>
+      <span className="text-sm font-medium px-4 py-2 rounded-full bg-primary/10 text-primary">
+        Upcoming Courses
+      </span>
+    </div>
+
+    <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
+
+      {/* Cyber Security */}
+      <div className="group relative overflow-hidden rounded-xl border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <div className="flex items-center justify-between mb-6">
+          <div className="h-14 w-14 rounded-xl bg-primary/10 flex items-center justify-center">
+            <ShieldCheck className="h-7 w-7 text-primary" />
+          </div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1.5 rounded-full">
+            Coming Soon
+          </span>
+        </div>
+        <h3 className="font-display text-xl font-bold mb-2">
+          Cyber Security
+        </h3>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Master ethical hacking, network security, penetration testing,
+          and modern cybersecurity practices.
+        </p>
+      </div>
+
+      {/* Data Science */}
+      <div className="group relative overflow-hidden rounded-xl border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <div className="flex items-center justify-between mb-6">
+          <div className="h-14 w-14 rounded-xl bg-primary/10 flex items-center justify-center">
+            <Database className="h-7 w-7 text-primary" />
+          </div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1.5 rounded-full">
+            Coming Soon
+          </span>
+        </div>
+        <h3 className="font-display text-xl font-bold mb-2">
+          Data Science
+        </h3>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Discover data analytics, Python, machine learning,
+          visualization, and AI-powered insights.
+        </p>
+      </div>
+
+      {/* Graphics and Multimedia */}
+      <div className="group relative overflow-hidden rounded-xl border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <div className="flex items-center justify-between mb-6">
+          <div className="h-14 w-14 rounded-xl bg-primary/10 flex items-center justify-center">
+            <Palette className="h-7 w-7 text-primary" />
+          </div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1.5 rounded-full">
+            Coming Soon
+          </span>
+        </div>
+        <h3 className="font-display text-xl font-bold mb-2">
+          Graphics & Multimedia
+        </h3>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Learn graphic design, video editing, animation,
+          multimedia production, and creative storytelling.
+        </p>
+      </div>
+    {/* Guidement Lite */}
+<div className="group relative overflow-hidden rounded-xl border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+  <div className="flex items-center justify-between mb-6">
+    <div className="h-14 w-14 rounded-xl bg-primary/10 flex items-center justify-center">
+      <GraduationCap className="h-7 w-7 text-primary" />
+    </div>
+    <span className="text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1.5 rounded-full">
+      Coming Soon
+    </span>
+  </div>
+
+  <h3 className="font-display text-xl font-bold mb-2">
+    Guidement Lite
+  </h3>
+  <p className="text-sm text-muted-foreground leading-relaxed">
+    A fun and engaging learning platform for school kids,
+    designed to make learning easier through interactive lessons,
+    educational resources, and skill development.
+  </p>
+</div>
+    </div>
+
+  </div>
+  
+</section>
+
 
 
       {/* CTA */}
