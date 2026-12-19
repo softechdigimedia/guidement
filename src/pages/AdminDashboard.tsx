@@ -67,7 +67,7 @@ export default function AdminDashboard() {
         .eq("is_approved", false);
       return data || [];
     },
-    enabled: !!user && hasRole("admin"),
+    enabled: !!user && (hasRole("admin") || hasRole("super_admin")),
   });
 
   const { data: instructorApps, refetch: refetchApps } = useQuery({
@@ -79,7 +79,7 @@ export default function AdminDashboard() {
         .order("created_at", { ascending: false });
       return data || [];
     },
-    enabled: !!user && hasRole("admin"),
+    enabled: !!user && (hasRole("admin") || hasRole("super_admin")),
   });
 
   const { data: adminProfile } = useQuery({
@@ -141,7 +141,7 @@ export default function AdminDashboard() {
   };
 
   if (loading) return null;
-  if (!user || !hasRole("admin")) return <Navigate to="/dashboard" />;
+  if (!user || (!hasRole("admin") && !hasRole("super_admin"))) return <Navigate to="/dashboard" />;
 
   const pendingApps = instructorApps?.filter((application: InstructorApplication) => application.status === "pending") || [];
   const currentRole = hasRole("super_admin") ? "super_admin" : "admin";
@@ -199,12 +199,7 @@ export default function AdminDashboard() {
     {
       key: "communication", icon: MessagesSquare, label: "Commun",
       items: [
-        { value: "community", label: "Forum" },
-        { value: "community", label: "Discussions" },
-        { value: "community", label: "Messages" },
-        { value: "media", label: "Announcements" },
-        { value: "hub", label: "Live Classes" },
-        { value: "hub", label: "Webinars" },
+        { value: "community", label: "Community Management" },
         { value: "notifications", label: "Notifications", badge: unreadNotifCount || undefined },
       ],
     },

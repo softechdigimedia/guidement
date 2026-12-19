@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Progress } from "@/components/ui/progress";
 import { Plus, Trash2, GripVertical, Upload, Check } from "lucide-react";
@@ -66,6 +67,7 @@ export default function EditCourse() {
       course_id: course.id,
       title: `Section ${pos}`,
       position: pos,
+      level: "beginner",
     });
     if (error) toast.error(error.message);
     else refetchSections();
@@ -95,6 +97,15 @@ export default function EditCourse() {
 
   const updateSectionTitle = async (sectionId: string, title: string) => {
     await supabase.from("sections").update({ title }).eq("id", sectionId);
+  };
+
+  const updateSectionLevel = async (sectionId: string, level: "beginner" | "intermediate" | "advanced") => {
+    const { error } = await (supabase as any).from("sections").update({ level }).eq("id", sectionId);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Chapter level updated");
+      refetchSections();
+    }
   };
 
   const updateLectureTitle = async (lectureId: string, title: string) => {
@@ -152,6 +163,17 @@ export default function EditCourse() {
                       />
                     </div>
                   </AccordionTrigger>
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <Label className="text-xs text-muted-foreground">Difficulty level</Label>
+                    <Select value={section.level || "beginner"} onValueChange={(value: "beginner" | "intermediate" | "advanced") => updateSectionLevel(section.id, value)}>
+                      <SelectTrigger className="h-8 w-44"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="beginner">Beginner</SelectItem>
+                        <SelectItem value="intermediate">Intermediate</SelectItem>
+                        <SelectItem value="advanced">Advanced</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                   <AccordionContent className="space-y-2 pt-2">
                     {section.lectures?.sort((a: any, b: any) => a.position - b.position).map((lecture: any) => {
                       const pct = progressMap[lecture.id];

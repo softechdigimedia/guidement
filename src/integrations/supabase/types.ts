@@ -611,6 +611,51 @@ student_certificates: {
   ]
 }
 
+course_announcements: {
+  Row: {
+    id: string
+    course_id: string
+    title: string
+    content: string
+    created_by: string | null
+    is_published: boolean
+    published_at: string | null
+    created_at: string
+    updated_at: string
+  }
+  Insert: {
+    id?: string
+    course_id: string
+    title: string
+    content: string
+    created_by?: string | null
+    is_published?: boolean
+    published_at?: string | null
+    created_at?: string
+    updated_at?: string
+  }
+  Update: {
+    id?: string
+    course_id?: string
+    title?: string
+    content?: string
+    created_by?: string | null
+    is_published?: boolean
+    published_at?: string | null
+    created_at?: string
+    updated_at?: string
+  }
+  Relationships: [
+    {
+      foreignKeyName: "course_announcements_course_id_fkey"
+      columns: ["course_id"]
+      isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },
+  ]
+}
+
 forum_threads: {
   Row: {
     id: string
@@ -618,6 +663,7 @@ forum_threads: {
     user_id: string
     title: string
     body: string | null
+    post_type: string
     is_pinned: boolean
     is_locked: boolean
     created_at: string
@@ -629,6 +675,7 @@ forum_threads: {
     user_id: string
     title: string
     body?: string | null
+    post_type?: string
     is_pinned?: boolean
     is_locked?: boolean
     created_at?: string
@@ -640,6 +687,7 @@ forum_threads: {
     user_id?: string
     title?: string
     body?: string | null
+    post_type?: string
     is_pinned?: boolean
     is_locked?: boolean
     created_at?: string
@@ -1199,6 +1247,7 @@ platform_settings: {
         Row: {
           course_id: string
           created_at: string
+          created_by: string | null
           description: string | null
           ends_at: string | null
           id: string
@@ -1216,6 +1265,7 @@ platform_settings: {
         Insert: {
           course_id: string
           created_at?: string
+          created_by?: string | null
           description?: string | null
           ends_at?: string | null
           id?: string
@@ -1233,6 +1283,7 @@ platform_settings: {
         Update: {
           course_id?: string
           created_at?: string
+          created_by?: string | null
           description?: string | null
           ends_at?: string | null
           id?: string
@@ -1300,6 +1351,7 @@ platform_settings: {
         Row: {
           course_id: string
           created_at: string
+          created_by: string | null
           description: string | null
           ends_at: string | null
           event_url: string | null
@@ -1314,6 +1366,7 @@ platform_settings: {
         Insert: {
           course_id: string
           created_at?: string
+          created_by?: string | null
           description?: string | null
           ends_at?: string | null
           event_url?: string | null
@@ -1328,6 +1381,7 @@ platform_settings: {
         Update: {
           course_id?: string
           created_at?: string
+          created_by?: string | null
           description?: string | null
           ends_at?: string | null
           event_url?: string | null
@@ -1446,6 +1500,8 @@ platform_settings: {
       courses: {
         Row: {
           category_id: string | null
+          case_study_count: number
+          project_count: number
           created_at: string
           description: string | null
           id: string
@@ -1469,6 +1525,8 @@ platform_settings: {
         }
         Insert: {
           category_id?: string | null
+          case_study_count?: number
+          project_count?: number
           created_at?: string
           description?: string | null
           id?: string
@@ -1492,6 +1550,8 @@ platform_settings: {
         }
         Update: {
           category_id?: string | null
+          case_study_count?: number
+          project_count?: number
           created_at?: string
           description?: string | null
           id?: string
@@ -2002,6 +2062,7 @@ platform_settings: {
           created_at: string
           id: string
           position: number
+          level: string
           title: string
         }
         Insert: {
@@ -2009,6 +2070,7 @@ platform_settings: {
           created_at?: string
           id?: string
           position?: number
+          level?: string
           title: string
         }
         Update: {
@@ -2016,6 +2078,7 @@ platform_settings: {
           created_at?: string
           id?: string
           position?: number
+          level?: string
           title?: string
         }
         Relationships: [

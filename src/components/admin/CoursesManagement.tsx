@@ -59,6 +59,42 @@ export default function CoursesManagement() {
   const [versionCourse, setVersionCourse] = useState<any | null>(null);
   const [versionForm, setVersionForm] = useState({ version_label: "", notes: "" });
   const [historyCourseId, setHistoryCourseId] = useState<string | null>(null);
+  const [contentCourse, setContentCourse] = useState<any | null>(null);
+  const [contentForm, setContentForm] = useState({ what_you_learn: "", requirements: "", description: "", case_study_count: "0", project_count: "0" });
+
+  const openCourseContent = (course: any) => {
+    setContentCourse(course);
+    setContentForm({
+      what_you_learn: (course.what_you_learn || []).join("\n"),
+      requirements: (course.requirements || []).join("\n"),
+      description: course.description || "",
+      case_study_count: String(course.case_study_count ?? 0),
+      project_count: String(course.project_count ?? 0),
+    });
+  };
+
+  const saveCourseContent = useMutation({
+    mutationFn: async () => {
+      if (!contentCourse) throw new Error("No course selected");
+      const toLines = (value: string) => value.split("\n").map((line) => line.trim()).filter(Boolean);
+      const { error } = await supabase.from("courses").update({
+        what_you_learn: toLines(contentForm.what_you_learn),
+        requirements: toLines(contentForm.requirements),
+        description: contentForm.description.trim() || null,
+        case_study_count: Math.max(0, Number(contentForm.case_study_count) || 0),
+        project_count: Math.max(0, Number(contentForm.project_count) || 0),
+        updated_at: new Date().toISOString(),
+      }).eq("id", contentCourse.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Course learning details updated");
+      setContentCourse(null);
+      qc.invalidateQueries({ queryKey: ["admin-courses"] });
+      qc.invalidateQueries({ queryKey: ["course"] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
 
   const { data: courses } = useQuery({
     queryKey: ["admin-courses"],
@@ -269,6 +305,9 @@ export default function CoursesManagement() {
               <Button size="sm" variant="ghost" onClick={() => togglePublished.mutate(c)}>
                 {c.is_published ? "Unpublish" : "Publish"}
               </Button>
+              <Button size="sm" variant="outline" onClick={() => openCourseContent(c)}>
+                <Pencil className="h-4 w-4 mr-1" /> Course details
+              </Button>
               <Button size="sm" variant="ghost" onClick={() => setVersionCourse(c)}>
                 <History className="h-4 w-4 mr-1" /> Log version
               </Button>
@@ -301,6 +340,46 @@ export default function CoursesManagement() {
           {filtered.length === 0 && <p className="text-center text-muted-foreground py-6">No courses.</p>}
         </div>
       </CardContent>
+
+      <Dialog open={!!contentCourse} onOpenChange={(o) => !o && setContentCourse(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Course learning details — {contentCourse?.title}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 max-h-[65vh] overflow-y-auto pr-1">
+            <div className="space-y-1">
+              <Label>What you'll learn</Label>
+              <Textarea rows={6} value={contentForm.what_you_learn} onChange={(e) => setContentForm({ ...contentForm, what_you_learn: e.target.value })} placeholder={"One learning outcome per line"} />
+              <p className="text-xs text-muted-foreground">Enter one learning outcome per line.</p>
+            </div>
+            <div className="space-y-1">
+              <Label>Requirements</Label>
+              <Textarea rows={5} value={contentForm.requirements} onChange={(e) => setContentForm({ ...contentForm, requirements: e.target.value })} placeholder={"One requirement per line"} />
+              <p className="text-xs text-muted-foreground">Enter one requirement per line.</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label>Number of case studies</Label>
+                <Input type="number" min="0" step="1" value={contentForm.case_study_count} onChange={(e) => setContentForm({ ...contentForm, case_study_count: e.target.value })} />
+              </div>
+              <div className="space-y-1">
+                <Label>Number of projects</Label>
+                <Input type="number" min="0" step="1" value={contentForm.project_count} onChange={(e) => setContentForm({ ...contentForm, project_count: e.target.value })} />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label>Description</Label>
+              <Textarea rows={8} value={contentForm.description} onChange={(e) => setContentForm({ ...contentForm, description: e.target.value })} placeholder="Full course description…" />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setContentCourse(null)}>Cancel</Button>
+            <Button onClick={() => saveCourseContent.mutate()} disabled={saveCourseContent.isPending}>
+              {saveCourseContent.isPending ? "Saving…" : "Save course details"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!versionCourse} onOpenChange={(o) => !o && setVersionCourse(null)}>
         <DialogContent>

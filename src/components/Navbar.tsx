@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Heart, Menu, X, LayoutDashboard } from "lucide-react";
+import { Search, Heart, Menu, X, LayoutDashboard, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -139,6 +139,9 @@ export function Navbar() {
                   <DropdownMenuItem onClick={() => navigate("/profile")}>
                     Profile
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate("/community")}>
+                    <Users className="mr-2 h-4 w-4" /> Community
+                  </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => navigate("/affiliate")}>
                     Affiliate Program
                   </DropdownMenuItem>
@@ -243,6 +246,13 @@ export function Navbar() {
           </Link>
           {user ? (
             <>
+              <Link
+                to="/community"
+                className="block py-2 font-medium text-primary"
+                onClick={() => setMobileMenu(false)}
+              >
+                Community
+              </Link>
               <Link
                 to="/dashboard"
                 className="block py-2"

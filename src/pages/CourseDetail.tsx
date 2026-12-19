@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Star,  BookOpen,  PlayCircle, CheckCircle, Heart, Lock } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -228,6 +229,15 @@ export default function CourseDetail() {
     : 0;
 
   const totalLectures = sections?.reduce((sum, s: any) => sum + (s.lectures?.length || 0), 0) || 0;
+  const curriculumLevels = ["beginner", "intermediate", "advanced"] as const;
+  const sectionsByLevel = Object.fromEntries(curriculumLevels.map((level) => [
+    level,
+    (sections || []).filter((section: any) => (section.level || "beginner") === level),
+  ])) as Record<(typeof curriculumLevels)[number], any[]>;
+  const lectureCountByLevel = Object.fromEntries(curriculumLevels.map((level) => [
+    level,
+    sectionsByLevel[level].reduce((sum, section) => sum + (section.lectures?.length || 0), 0),
+  ])) as Record<(typeof curriculumLevels)[number], number>;
 
   if (isLoading) return <div className="container py-16 text-center"><div className="animate-pulse h-64 bg-muted rounded-lg" /></div>;
   if (!course) return <div className="container py-16 text-center"><h1 className="text-2xl font-bold">Course not found</h1></div>;
@@ -247,17 +257,17 @@ export default function CourseDetail() {
               <h1 className="font-display text-3xl md:text-4xl font-bold">{course.title}</h1>
               <p className="text-lg opacity-90">{course.short_description}</p>
               <div className="flex flex-wrap items-center gap-4 text-sm">
-                {avgRating > 0 && (
-                  <div className="flex items-center gap-1">
-                    <span className="font-bold">{avgRating.toFixed(1)}</span>
-                    <div className="flex">{[1,2,3,4,5].map(s => <Star key={s} className={`h-4 w-4 ${s <= Math.round(avgRating) ? "fill-current" : "opacity-40"}`} />)}</div>
-                    <span>({reviews?.length} reviews)</span>
-                  </div>
-                )}
+                <div className="flex items-center gap-1">
+                  <span className="font-bold">{reviews?.length ? avgRating.toFixed(1) : "New"}</span>
+                  <div className="flex">{[1,2,3,4,5].map(s => <Star key={s} className={`h-4 w-4 ${s <= Math.round(avgRating) && reviews?.length ? "fill-current" : "opacity-40"}`} />)}</div>
+                  <span>({reviews?.length || 0} ratings)</span>
+                </div>
                 <div className="flex items-center gap-1"><BookOpen className="h-4 w-4" />{totalLectures} lectures</div>
-                <div className="flex items-center gap-1 capitalize"><Badge variant="secondary" className="bg-primary-foreground/20 text-primary-foreground border-0">{course.level}</Badge></div>
+                <div className="flex items-center gap-1"><span className="font-semibold">{Number(course.case_study_count || 0)}</span> case studies</div>
+                <div className="flex items-center gap-1"><span className="font-semibold">{Number(course.project_count || 0)}</span> projects</div>
+                {/* <div className="flex items-center gap-1 capitalize"><Badge variant="secondary" className="bg-primary-foreground/20 text-primary-foreground border-0">{course.level}</Badge></div> */}
               </div>
-              <div className="flex items-center gap-3">
+              {/* <div className="flex items-center gap-3">
                 <Avatar className="h-10 w-10">
                   <AvatarImage src={(course.profiles as any)?.avatar_url || ""} />
                   <AvatarFallback>{(course.profiles as any)?.full_name?.charAt(0) || "I"}</AvatarFallback>
@@ -266,7 +276,40 @@ export default function CourseDetail() {
                   <p className="font-medium">{(course.profiles as any)?.full_name}</p>
                   <p className="text-sm opacity-75">Instructor</p>
                 </div>
-              </div>
+              </div> */}
+
+              {/* Course overview content — managed from Admin Dashboard */}
+              {(course.what_you_learn?.length > 0 || course.requirements?.length > 0 || course.description) && (
+                <div className="grid gap-3 pt-2 sm:grid-cols-2">
+                  {course.what_you_learn?.length > 0 && (
+                    <section className="rounded-xl border border-white/15 bg-black/15 p-4">
+                      <h2 className="mb-3 font-display text-lg font-semibold">What you'll learn</h2>
+                      <ul className="space-y-2">
+                        {course.what_you_learn.map((item: string, i: number) => (
+                          <li key={i} className="flex gap-2 text-sm leading-5">
+                            <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                  {course.requirements?.length > 0 && (
+                    <section className="rounded-xl border border-white/15 bg-black/15 p-4">
+                      <h2 className="mb-3 font-display text-lg font-semibold">Requirements</h2>
+                      <ul className="list-disc space-y-2 pl-5 text-sm leading-5 marker:text-white/70">
+                        {course.requirements.map((item: string, i: number) => <li key={i}>{item}</li>)}
+                      </ul>
+                    </section>
+                  )}
+                  {course.description && (
+                    <section className="rounded-xl border border-white/15 bg-black/15 p-4 sm:col-span-2">
+                      <h2 className="mb-2 font-display text-lg font-semibold">Description</h2>
+                      <div className="whitespace-pre-wrap text-sm leading-6 opacity-90">{course.description}</div>
+                    </section>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Purchase card */}
@@ -329,84 +372,66 @@ export default function CourseDetail() {
       </div>
 
       <div className="container py-12 space-y-12">
-        {/* What you'll learn */}
-        {course.what_you_learn && course.what_you_learn.length > 0 && (
-          <div>
-            <h2 className="font-display text-2xl font-bold mb-4">What you'll learn</h2>
-            <div className="grid sm:grid-cols-2 gap-3">
-              {course.what_you_learn.map((item, i) => (
-                <div key={i} className="flex gap-2"><CheckCircle className="h-5 w-5 text-success shrink-0 mt-0.5" /><span className="text-sm">{item}</span></div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Curriculum */}
+        {/* Curriculum grouped by difficulty level */}
         {sections && sections.length > 0 && (
           <div>
-            <h2 className="font-display text-2xl font-bold mb-4">Course Content</h2>
-            <p className="text-sm text-muted-foreground mb-4">{sections.length} sections • {totalLectures} lectures</p>
-            <Accordion type="multiple" className="space-y-2">
-              {sections.map((section: any, sIdx: number) => {
-                const sectionLocked = !purchased && sIdx > 0;
-                return (
-                  <AccordionItem key={section.id} value={section.id} className="border rounded-lg px-4">
-                    <AccordionTrigger className="font-medium">
-                      <div className="flex items-center gap-2 flex-1">
-                        {sectionLocked && <Lock className="h-4 w-4 text-muted-foreground" />}
-                        <span>{section.title}</span>
-                        {sIdx === 0 && !purchased && (
-                          <Badge variant="secondary" className="ml-auto mr-2 text-xs">Free</Badge>
-                        )}
-                      </div>
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <ul className="space-y-2">
-                        {section.lectures?.sort((a: any, b: any) => a.position - b.position).map((lecture: any) => {
-                          const lectureLocked = !purchased && sIdx > 0 && !lecture.is_preview;
-                          return (
-                            <li
-                              key={lecture.id}
-                              className={`flex items-center gap-3 py-2 text-sm ${lectureLocked ? "cursor-pointer hover:bg-muted/50 rounded px-2 -mx-2" : ""}`}
-                              onClick={() => {
-                                if (!lectureLocked) return;
-                                logPurchaseAttempt(lecture.id);
-                                setBuyDialogOpen(true);
-                              }}
-                            >
-                              {lectureLocked ? (
-                                <Lock className="h-4 w-4 text-muted-foreground" />
-                              ) : (
-                                <PlayCircle className="h-4 w-4 text-muted-foreground" />
-                              )}
-                              <span className={`flex-1 ${lectureLocked ? "text-muted-foreground" : ""}`}>{lecture.title}</span>
-                              {lecture.is_preview && <Badge variant="secondary" className="text-xs">Preview</Badge>}
-                              {lecture.duration && <span className="text-xs text-muted-foreground">{Math.floor(lecture.duration / 60)}:{(lecture.duration % 60).toString().padStart(2, '0')}</span>}
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </AccordionContent>
-                  </AccordionItem>
-                );
-              })}
-            </Accordion>
-          </div>
-        )}
-
-        {/* Requirements */}
-        {course.requirements && course.requirements.length > 0 && (
-          <div>
-            <h2 className="font-display text-2xl font-bold mb-4">Requirements</h2>
-            <ul className="list-disc pl-5 space-y-1">{course.requirements.map((r, i) => <li key={i} className="text-sm">{r}</li>)}</ul>
-          </div>
-        )}
-
-        {/* Description */}
-        {course.description && (
-          <div>
-            <h2 className="font-display text-2xl font-bold mb-4">Description</h2>
-            <div className="prose prose-sm dark:prose-invert max-w-none">{course.description}</div>
+            <h2 className="font-display text-2xl font-bold mb-2">Course Content</h2>
+            <p className="text-sm text-muted-foreground mb-4">{sections.length} chapters • {totalLectures} lectures</p>
+            <Tabs defaultValue="beginner">
+              <TabsList className="mb-5 grid h-auto w-full grid-cols-3">
+                {curriculumLevels.map((level) => (
+                  <TabsTrigger key={level} value={level} className="capitalize py-2">
+                    {level} <span className="ml-1 text-xs opacity-70">({lectureCountByLevel[level]})</span>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+              {curriculumLevels.map((level) => (
+                <TabsContent key={level} value={level}>
+                  {sectionsByLevel[level].length > 0 ? (
+                    <Accordion type="multiple" className="space-y-2">
+                      {sectionsByLevel[level].map((section: any) => {
+                        const sectionLocked = !purchased && (level !== "beginner" || sectionsByLevel[level].indexOf(section) > 0);
+                        return (
+                          <AccordionItem key={section.id} value={section.id} className="border rounded-lg px-4">
+                            <AccordionTrigger className="font-medium">
+                              <div className="flex items-center gap-2 flex-1">
+                                {sectionLocked && <Lock className="h-4 w-4 text-muted-foreground" />}
+                                <span>{section.title}</span>
+                                <Badge variant="secondary" className="ml-auto mr-2 text-xs">{section.lectures?.length || 0} lectures</Badge>
+                              </div>
+                            </AccordionTrigger>
+                            <AccordionContent>
+                              <ul className="space-y-2">
+                                {section.lectures?.sort((a: any, b: any) => a.position - b.position).map((lecture: any) => {
+                                  const lectureLocked = !purchased && sectionLocked && !lecture.is_preview;
+                                  return (
+                                    <li key={lecture.id} className={`flex items-center gap-3 py-2 text-sm ${lectureLocked ? "cursor-pointer hover:bg-muted/50 rounded px-2 -mx-2" : ""}`}
+                                      onClick={() => {
+                                        if (!lectureLocked) return;
+                                        logPurchaseAttempt(lecture.id);
+                                        setBuyDialogOpen(true);
+                                      }}>
+                                      {lectureLocked ? <Lock className="h-4 w-4 text-muted-foreground" /> : <PlayCircle className="h-4 w-4 text-muted-foreground" />}
+                                      <span className={`flex-1 ${lectureLocked ? "text-muted-foreground" : ""}`}>{lecture.title}</span>
+                                      {lecture.is_preview && <Badge variant="secondary" className="text-xs">Preview</Badge>}
+                                      {lecture.duration && <span className="text-xs text-muted-foreground">{Math.floor(lecture.duration / 60)}:{(lecture.duration % 60).toString().padStart(2, "0")}</span>}
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </AccordionContent>
+                          </AccordionItem>
+                        );
+                      })}
+                    </Accordion>
+                  ) : (
+                    <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+                      No {level} chapters have been added yet.
+                    </div>
+                  )}
+                </TabsContent>
+              ))}
+            </Tabs>
           </div>
         )}
 

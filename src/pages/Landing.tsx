@@ -99,11 +99,11 @@ export default function Landing() {
                   {hero.primaryCtaLabel} <ArrowRight className="ml-2 h-4 w-4" /> 
                 </Button>
               </Link>
-              <Link to={hero.secondaryCtaHref}>
+              {/* <Link to={hero.secondaryCtaHref}>
                 <Button size="lg" variant="outline" className="rounded-full px-8">
                   {hero.secondaryCtaLabel}
                 </Button>
-              </Link>
+              </Link> */}
             </div>
           </div>
         </div>

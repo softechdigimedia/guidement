@@ -20,6 +20,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
 import BecomeInstructor from "./pages/BecomeInstructor";
 import Profile from "./pages/Profile";
+import Community from "./pages/Community";
 import NotFound from "./pages/NotFound";
 import RefRedirect from "./pages/RefRedirect";
 import AffiliateLanding from "./pages/affiliate/AffiliateLanding";
@@ -55,6 +56,7 @@ function AppLayout() {
         <Route path="/super-admin" element={<SuperAdminDashboard />} />
         <Route path="/become-instructor" element={<BecomeInstructor />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/community" element={<Community />} />
         <Route path="*" element={<NotFound />} />
           <Route path="/ref/:code" element={<RefRedirect />} />
           <Route path="/affiliate" element={<AffiliateLanding />} />
